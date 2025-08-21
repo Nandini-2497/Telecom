@@ -42,6 +42,12 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/**", "/swagger-ui/**", "/api-docs/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/api/users/welcome").permitAll()
                 
+                // SIM Card endpoints
+                .requestMatchers("/api/sim-cards/**").hasAnyRole("ADMIN", "USER")
+                
+                // KYC endpoints
+                .requestMatchers("/api/kyc/**").hasAnyRole("ADMIN", "USER")
+                
                 // Admin only endpoints
                 .requestMatchers("/api/plans/**").hasRole("ADMIN")
                 .requestMatchers("/api/users/**").hasAnyRole("ADMIN", "USER")
