@@ -79,6 +79,12 @@
 			<version>2.1.0</version>
 		</dependency>
 		<dependency>
+    <groupId>org.projectlombok</groupId>
+    <artifactId>lombok</artifactId>
+    <version>1.18.28</version> <!-- or latest version -->
+    <scope>provided</scope>
+</dependency>
+		<dependency>
 			<groupId>com.var</groupId>
 			<artifactId>springrestjpademo</artifactId>
 			<version>0.0.1-SNAPSHOT</version>

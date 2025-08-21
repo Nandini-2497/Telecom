@@ -3,12 +3,13 @@ package com.project.Telecom.Dto;
 
 import java.util.Date;
 
+import com.project.Telecom.Entity.PlanType;
 import com.project.Telecom.Entity.Status;
 
 public class RechargeDto {
 	Long id;
-	Long user_id;
-	Long plan_id;
+	String username;
+	String planname;
 	Date date;
 	int amount;
 	Status status;
@@ -18,17 +19,17 @@ public class RechargeDto {
 	public void setId(Long id) {
 		this.id = id;
 	}
-	public Long getUser_id() {
-		return user_id;
+	public String getUsername() {
+		return username;
 	}
-	public void setUser_id(Long user_id) {
-		this.user_id = user_id;
+	public void setUsername(String username) {
+		this.username = username;
 	}
-	public Long getPlan_id() {
-		return plan_id;
+	public String getPlanname() {
+		return planname;
 	}
-	public void setPlan_id(Long plan_id) {
-		this.plan_id = plan_id;
+	public void setPlanname(String planname) {
+		this.planname = planname;
 	}
 	public Date getDate() {
 		return date;
@@ -48,11 +49,16 @@ public class RechargeDto {
 	public void setStatus(Status status) {
 		this.status = status;
 	}
-	public RechargeDto(Long id, Long user_id, Long plan_id, Date date, int amount, Status status) {
+	@Override
+	public String toString() {
+		return "RechargeDto [ username=" + username + ", planname=" + planname + ", date=" + date
+				+ ", amount=" + amount + ", status=" + status + "]";
+	}
+	public RechargeDto(Long id, String username, String planname, Date date, int amount, Status status) {
 		super();
 		this.id = id;
-		this.user_id = user_id;
-		this.plan_id = plan_id;
+		this.username = username;
+		this.planname = planname;
 		this.date = date;
 		this.amount = amount;
 		this.status = status;
@@ -61,10 +67,9 @@ public class RechargeDto {
 	//	super();
 		// TODO Auto-generated constructor stub
 	}
-	@Override
-	public String toString() {
-		return "RechargeDto [id=" + id + ", user_id=" + user_id + ", plan_id=" + plan_id + ", date=" + date
-				+ ", amount=" + amount + "]";
+	public RechargeDto(String name, String name2, PlanType type, int amount2, Date date2) {
+		// TODO Auto-generated constructor stub
 	}
+	
 	
 	}

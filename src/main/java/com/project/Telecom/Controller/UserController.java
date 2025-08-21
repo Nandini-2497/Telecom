@@ -53,7 +53,7 @@ public class UserController {
 	}
 	
 	@DeleteMapping("api/users/{id}")
-	public String deleteProduct(@PathVariable("id") Long id) throws UserNotFoundException {
+	public String deleteUser(@PathVariable("id") Long id) throws UserNotFoundException {
 		userService.deleteUser(id);
 		return "deleted";
 	}

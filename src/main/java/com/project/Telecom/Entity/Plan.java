@@ -1,10 +1,17 @@
 package com.project.Telecom.Entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -23,6 +30,11 @@ public class Plan {
 	PlanType type;
 	@Column(nullable=false)
 	String description;
+	@ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user; 
+	 @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL)
+	    private List<Recharge> recharges = new ArrayList<>();
 	public Long getId() {
 		return id;
 	}
