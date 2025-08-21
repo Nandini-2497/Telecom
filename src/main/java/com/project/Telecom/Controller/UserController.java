@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,12 +43,14 @@ public class UserController {
     private final ModelMapper modelMapper;
     
     @PostMapping
-    @Operation(summary = "Create a new user", description = "Creates a new user with the provided details")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Create a new user", description = "Creates a new user with the provided details (Admin only)")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "201", description = "User created successfully",
                     content = @Content(schema = @Schema(implementation = UserDto.class))),
         @ApiResponse(responseCode = "400", description = "Invalid input data"),
-        @ApiResponse(responseCode = "409", description = "User with email/phone already exists")
+        @ApiResponse(responseCode = "409", description = "User with email/phone already exists"),
+        @ApiResponse(responseCode = "403", description = "Access denied - Admin role required")
     })
     public ResponseEntity<UserDto> createUser(
             @Parameter(description = "User details", required = true)
@@ -66,11 +69,13 @@ public class UserController {
     }
     
     @PutMapping("/{id}")
-    @Operation(summary = "Update user", description = "Updates an existing user with the provided details")
+    @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.id")
+    @Operation(summary = "Update user", description = "Updates an existing user with the provided details (Admin or own profile)")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "User updated successfully"),
         @ApiResponse(responseCode = "404", description = "User not found"),
-        @ApiResponse(responseCode = "400", description = "Invalid input data")
+        @ApiResponse(responseCode = "400", description = "Invalid input data"),
+        @ApiResponse(responseCode = "403", description = "Access denied")
     })
     public ResponseEntity<UserDto> updateUser(
             @Parameter(description = "User ID", required = true)
@@ -85,7 +90,8 @@ public class UserController {
     }
     
     @GetMapping
-    @Operation(summary = "Get all users", description = "Retrieves a list of all users")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Get all users", description = "Retrieves a list of all users (Admin only)")
     @ApiResponse(responseCode = "200", description = "Successfully retrieved users")
     public ResponseEntity<List<UserDto>> getAllUsers() {
         log.info("Fetching all users");
@@ -97,10 +103,12 @@ public class UserController {
     }
     
     @GetMapping("/{id}")
-    @Operation(summary = "Get user by ID", description = "Retrieves a specific user by their ID")
+    @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.id")
+    @Operation(summary = "Get user by ID", description = "Retrieves a specific user by their ID (Admin or own profile)")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Successfully retrieved user"),
-        @ApiResponse(responseCode = "404", description = "User not found")
+        @ApiResponse(responseCode = "404", description = "User not found"),
+        @ApiResponse(responseCode = "403", description = "Access denied")
     })
     public ResponseEntity<UserDto> getUserById(
             @Parameter(description = "User ID", required = true)
@@ -112,10 +120,12 @@ public class UserController {
     }
     
     @DeleteMapping("/{id}")
-    @Operation(summary = "Delete user", description = "Deletes a user by their ID")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Delete user", description = "Deletes a user by their ID (Admin only)")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "204", description = "User deleted successfully"),
-        @ApiResponse(responseCode = "404", description = "User not found")
+        @ApiResponse(responseCode = "404", description = "User not found"),
+        @ApiResponse(responseCode = "403", description = "Access denied - Admin role required")
     })
     public ResponseEntity<Void> deleteUser(
             @Parameter(description = "User ID", required = true)

@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,11 +43,13 @@ public class PlanController {
     private final ModelMapper modelMapper;
     
     @PostMapping
-    @Operation(summary = "Create a new plan", description = "Creates a new recharge plan with the provided details")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Create a new plan", description = "Creates a new recharge plan with the provided details (Admin only)")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "201", description = "Plan created successfully",
                     content = @Content(schema = @Schema(implementation = PlanDto.class))),
-        @ApiResponse(responseCode = "400", description = "Invalid input data")
+        @ApiResponse(responseCode = "400", description = "Invalid input data"),
+        @ApiResponse(responseCode = "403", description = "Access denied - Admin role required")
     })
     public ResponseEntity<PlanDto> createPlan(
             @Parameter(description = "Plan details", required = true)
@@ -59,11 +62,13 @@ public class PlanController {
     }
     
     @PutMapping("/{id}")
-    @Operation(summary = "Update plan", description = "Updates an existing plan with the provided details")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Update plan", description = "Updates an existing plan with the provided details (Admin only)")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Plan updated successfully"),
         @ApiResponse(responseCode = "404", description = "Plan not found"),
-        @ApiResponse(responseCode = "400", description = "Invalid input data")
+        @ApiResponse(responseCode = "400", description = "Invalid input data"),
+        @ApiResponse(responseCode = "403", description = "Access denied - Admin role required")
     })
     public ResponseEntity<PlanDto> updatePlan(
             @Parameter(description = "Plan ID", required = true)
@@ -78,7 +83,7 @@ public class PlanController {
     }
     
     @GetMapping
-    @Operation(summary = "Get all plans", description = "Retrieves a list of all recharge plans")
+    @Operation(summary = "Get all plans", description = "Retrieves a list of all recharge plans (Public)")
     @ApiResponse(responseCode = "200", description = "Successfully retrieved plans")
     public ResponseEntity<List<PlanDto>> getAllPlans() {
         log.info("Fetching all plans");
@@ -90,7 +95,7 @@ public class PlanController {
     }
     
     @GetMapping("/{id}")
-    @Operation(summary = "Get plan by ID", description = "Retrieves a specific plan by its ID")
+    @Operation(summary = "Get plan by ID", description = "Retrieves a specific plan by its ID (Public)")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Successfully retrieved plan"),
         @ApiResponse(responseCode = "404", description = "Plan not found")
@@ -105,10 +110,12 @@ public class PlanController {
     }
     
     @DeleteMapping("/{id}")
-    @Operation(summary = "Delete plan", description = "Deletes a plan by its ID")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Delete plan", description = "Deletes a plan by its ID (Admin only)")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "204", description = "Plan deleted successfully"),
-        @ApiResponse(responseCode = "404", description = "Plan not found")
+        @ApiResponse(responseCode = "404", description = "Plan not found"),
+        @ApiResponse(responseCode = "403", description = "Access denied - Admin role required")
     })
     public ResponseEntity<Void> deletePlan(
             @Parameter(description = "Plan ID", required = true)

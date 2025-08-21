@@ -23,6 +23,17 @@ public class UserService {
     
     public User addUser(User user) {
         log.info("Adding new user with email: {}", user.getEmail());
+        
+        // Check if user with email already exists
+        if (userRepository.existsByEmail(user.getEmail())) {
+            throw new RuntimeException("User with email " + user.getEmail() + " already exists");
+        }
+        
+        // Check if user with phone already exists
+        if (userRepository.existsByPhone(user.getPhone())) {
+            throw new RuntimeException("User with phone " + user.getPhone() + " already exists");
+        }
+        
         User savedUser = userRepository.save(user);
         log.info("User added successfully with ID: {}", savedUser.getId());
         return savedUser;
@@ -55,6 +66,12 @@ public class UserService {
         log.info("Fetching user with ID: {}", id);
         return userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + id));
+    }
+    
+    public User getUserByEmail(String email) throws UserNotFoundException {
+        log.info("Fetching user with email: {}", email);
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found with email: " + email));
     }
     
     public void deleteUser(Long id) throws UserNotFoundException {
